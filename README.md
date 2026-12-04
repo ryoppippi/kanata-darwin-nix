@@ -460,12 +460,15 @@ Enter the development shell:
 nix develop ./dev
 ```
 
-This automatically installs git pre-commit hooks that run:
+This automatically sets up a pre-commit hook with [repo-hooks.nix](https://github.com/x-ryoppippi/repo-hooks.nix) that runs treefmt on the staged files and stages its fixes. treefmt runs:
 
-- **nixfmt-rfc-style** - Nix code formatter (RFC 166)
+- **nixfmt** - Nix code formatter (RFC 166)
 - **deadnix** - Dead code detection
 - **statix** - Nix linter
 - **typos** - Spell checker
+- **oxfmt** - JSON, YAML, Markdown, and TypeScript formatter
+
+The hooks are Git config-based hooks. Git older than 2.54 skips them without a warning, so commit with Git 2.54 or later.
 
 ### Update sources manually
 
