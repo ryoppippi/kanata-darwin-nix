@@ -468,7 +468,7 @@ This automatically sets up a pre-commit hook with [repo-hooks.nix](https://githu
 - **typos** - Spell checker
 - **oxfmt** - JSON, YAML, Markdown, and TypeScript formatter
 
-The hooks are Git config-based hooks. Git older than 2.54 skips them without a warning, so commit with Git 2.54 or later.
+The hooks are Git config-based hooks. Git older than 2.54 skips them without a warning, so commit with Git 2.54 or later. On `x86_64-darwin` the dev shell sets up no hooks, because repo-hooks.nix publishes no hk for it; format by hand before committing there (see [Run checks manually](#run-checks-manually)).
 
 ### Update sources manually
 

@@ -37,6 +37,7 @@
           config,
           lib,
           pkgs,
+          system,
           ...
         }:
         let
@@ -61,6 +62,9 @@
             };
           };
           treefmt = lib.getExe treefmtEval.config.build.wrapper;
+          # repo-hooks builds hk only for the systems it publishes it for; elsewhere it would need
+          # hk from this flake's nixpkgs, which has none, so x86_64-darwin gets no git hooks.
+          hooksSupported = inputs.repo-hooks.packages ? ${system};
         in
         {
           formatter = treefmtEval.config.build.wrapper;
@@ -78,15 +82,15 @@
             };
           };
 
-          devShells.default = pkgs.mkShellNoCC {
-            packages = [
-              config.repo-hooks.runner
-              pkgs.typos
-              pkgs.typos-lsp
-            ];
-
-            inherit (config.repo-hooks) shellHook;
-          };
+          devShells.default = pkgs.mkShellNoCC (
+            {
+              packages = lib.optional hooksSupported config.repo-hooks.runner ++ [
+                pkgs.typos
+                pkgs.typos-lsp
+              ];
+            }
+            // lib.optionalAttrs hooksSupported { inherit (config.repo-hooks) shellHook; }
+          );
         };
     };
 }
