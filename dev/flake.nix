@@ -1,21 +1,30 @@
 {
   description = "Development environment for kanata-overlay";
 
+  nixConfig = {
+    extra-substituters = [ "https://ryoppippi.cachix.org" ];
+    extra-trusted-public-keys = [
+      "ryoppippi.cachix.org-1:b2LbtWNvJeL/qb1B6TYOMK+apaCps4SCbzlPRfSQIms="
+    ];
+  };
+
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    git-hooks.url = "github:cachix/git-hooks.nix";
+    # NOTE(2026-12-04): Keep repo-hooks on its own nixpkgs. Its hk then matches the build on ryoppippi.cachix.org instead of compiling locally.
+    repo-hooks.url = "github:x-ryoppippi/repo-hooks.nix";
     treefmt-nix.url = "github:numtide/treefmt-nix";
   };
 
   outputs =
     inputs@{
       flake-parts,
-      git-hooks,
       treefmt-nix,
       ...
     }:
     flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [ inputs.repo-hooks.flakeModules.default ];
+
       systems = [
         "x86_64-linux"
         "aarch64-linux"
@@ -25,6 +34,8 @@
 
       perSystem =
         {
+          config,
+          lib,
           pkgs,
           system,
           ...
@@ -50,30 +61,36 @@
               ];
             };
           };
-
-          pre-commit-check = git-hooks.lib.${system}.run {
-            src = ./..;
-            hooks = {
-              treefmt = {
-                enable = true;
-                package = treefmtEval.config.build.wrapper;
-              };
-            };
-          };
+          treefmt = lib.getExe treefmtEval.config.build.wrapper;
+          # repo-hooks builds hk only for the systems it publishes it for; elsewhere it would need
+          # hk from this flake's nixpkgs, which has none, so x86_64-darwin gets no git hooks.
+          hooksSupported = inputs.repo-hooks.packages ? ${system};
         in
         {
           formatter = treefmtEval.config.build.wrapper;
 
-          devShells.default = pkgs.mkShellNoCC {
-            packages = [
-              pkgs.typos
-              pkgs.typos-lsp
-            ];
-
-            shellHook = ''
-              ${pre-commit-check.shellHook}
-            '';
+          repo-hooks = {
+            check.enable = false;
+            settings.hooks.pre-commit = {
+              fix = true;
+              stash = "git";
+              steps.treefmt = {
+                glob = "**/*";
+                check = "${treefmt} --fail-on-change --no-cache {{files}}";
+                fix = "${treefmt} {{files}}";
+              };
+            };
           };
+
+          devShells.default = pkgs.mkShellNoCC (
+            {
+              packages = lib.optional hooksSupported config.repo-hooks.runner ++ [
+                pkgs.typos
+                pkgs.typos-lsp
+              ];
+            }
+            // lib.optionalAttrs hooksSupported { inherit (config.repo-hooks) shellHook; }
+          );
         };
     };
 }

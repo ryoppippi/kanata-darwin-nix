@@ -30,7 +30,7 @@ kanata-darwin-nix/
 │   └── basic.kbd          # Test kanata config for CI validation
 ├── update.ts              # Update script (Bun/TypeScript with Nix shebang)
 ├── dev/
-│   └── flake.nix          # Development tools (formatters, linters)
+│   └── flake.nix          # Development tools (formatters, linters, git hooks)
 ├── .github/
 │   ├── workflows/
 │   │   ├── update.yaml    # Automated updates (daily)
