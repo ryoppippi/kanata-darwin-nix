@@ -101,7 +101,7 @@ Located at `modules/darwin/default.nix`. Provides `services.kanata` options:
 - Kanata runs as a **system daemon** (`launchd.daemons`)
 - kanata-vk-agent runs as a **user agent** (`launchd.agents`)
 - Uses `/Applications/kanata` symlink for Input Monitoring permissions
-- **Note**: When kanata updates, the nix store path changes and Input Monitoring permission must be re-granted
+- When kanata updates, the nix store path changes and Input Monitoring permission must be re-granted
 - Logs stored at `/var/log/kanata-*.log` (daemon) and `/tmp/kanata-vk-agent-*.log` (agent)
 
 ## update.ts
@@ -138,10 +138,7 @@ nix build .#karabiner-driverkit
 
 ### Updating to Latest Versions
 
-```bash
-./update.ts
-nix build  # Verify all packages build
-```
+Run `./update.ts`, then build the three packages above to confirm the new hashes.
 
 ### Formatting
 
